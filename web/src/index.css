@@ -1,0 +1,376 @@
+@import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+/* SOVEREIGNTY: fonts vendored locally via @fontsource (self-hosted woff2), not
+ * fetched from Google Fonts at runtime — no user-IP leak to Google, air-gappable.
+ * Variable wght axes cover the same weights used previously. Fallbacks preserved
+ * in the --font-* tokens below. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+
+/* ── Design System: Wede Midnight (warm-indigo) ── */
+:root {
+  /* Surface scale — slightly warm, indigo-tinted neutrals */
+  --c-bg-base:      #0c0e14;   /* deepest — behind everything */
+  --c-bg-primary:   #11131a;   /* editor background */
+  --c-bg-secondary: #161921;   /* sidebar / panels */
+  --c-bg-tertiary:  #0e1018;   /* top-bar / status bar / terminal */
+  --c-bg-hover:     #1c1f2b;   /* subtle hover */
+  --c-bg-active:    #242737;   /* selected rows / pressed */
+  --c-bg-elevated:  #1a1d28;   /* menus / dropdowns / popovers */
+  --c-bg-input:     #161921;
+
+  /* Borders */
+  --c-border:        #1e2130;   /* standard divider */
+  --c-border-subtle: #191c27;   /* very faint indent guides */
+  --c-border-active: #2e3348;   /* focused border */
+  --c-border-strong: #353a52;   /* selected / active element edge */
+
+  /* Typography */
+  --c-text-primary:   #e8eaf2;  /* high-contrast body */
+  --c-text-secondary: #8b91ab;  /* subdued labels */
+  --c-text-muted:     #545b75;  /* placeholder / disabled */
+  --c-text-inverse:   #ffffff;
+
+  /* Accent — electric indigo/violet */
+  --c-accent:       #7c8cf8;    /* primary actions */
+  --c-accent-hover: #9aa4fb;
+  --c-accent-dim:   rgba(124, 140, 248, 0.12);
+  --c-accent-glow:  rgba(124, 140, 248, 0.18);
+
+  /* Semantic colours */
+  --c-green:   #4ade80;
+  --c-red:     #f87171;
+  --c-yellow:  #fbbf24;
+  --c-peach:   #fb923c;
+  --c-mauve:   #c084fc;
+  --c-cyan:    #22d3ee;
+  --c-pink:    #f472b6;
+
+  /* Status bar */
+  --c-status-bar:  #1c1f2b;
+  --c-status-text: #8b91ab;
+
+  /* Misc */
+  --c-scrollbar: #252840;
+  --c-selection: rgba(124, 140, 248, 0.18);
+  --c-shadow:    rgba(0, 0, 0, 0.55);
+  --c-shadow-lg: rgba(0, 0, 0, 0.75);
+
+  /* Spacing */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+}
+
+/* ── Light theme ── */
+:root[data-theme="light"] {
+  --c-bg-base:      #f0f2f7;
+  --c-bg-primary:   #ffffff;
+  --c-bg-secondary: #f5f7fc;
+  --c-bg-tertiary:  #edf0f7;
+  --c-bg-hover:     #eaedf5;
+  --c-bg-active:    #dde1ef;
+  --c-bg-elevated:  #ffffff;
+  --c-bg-input:     #f5f7fc;
+
+  --c-border:        #dde1ef;
+  --c-border-subtle: #e8eaf2;
+  --c-border-active: #bdc4dc;
+  --c-border-strong: #a0aac4;
+
+  --c-text-primary:   #111827;
+  --c-text-secondary: #4b5577;
+  --c-text-muted:     #8b91ab;
+  --c-text-inverse:   #ffffff;
+
+  --c-accent:       #4f5ff7;
+  --c-accent-hover: #3b4bef;
+  --c-accent-dim:   rgba(79, 95, 247, 0.08);
+  --c-accent-glow:  rgba(79, 95, 247, 0.12);
+
+  --c-green:   #16a34a;
+  --c-red:     #dc2626;
+  --c-yellow:  #d97706;
+  --c-peach:   #ea580c;
+  --c-mauve:   #7c3aed;
+  --c-cyan:    #0891b2;
+  --c-pink:    #db2777;
+
+  --c-status-bar:  #eaedf5;
+  --c-status-text: #4b5577;
+
+  --c-scrollbar: #dde1ef;
+  --c-selection: rgba(79, 95, 247, 0.12);
+  --c-shadow:    rgba(0, 0, 0, 0.08);
+  --c-shadow-lg: rgba(0, 0, 0, 0.15);
+}
+
+/* ── Tailwind @theme tokens ── */
+@theme {
+  --font-brand: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:  'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SF Mono', monospace;
+
+  --color-bg-base:      var(--c-bg-base);
+  --color-bg-primary:   var(--c-bg-primary);
+  --color-bg-secondary: var(--c-bg-secondary);
+  --color-bg-tertiary:  var(--c-bg-tertiary);
+  --color-bg-hover:     var(--c-bg-hover);
+  --color-bg-active:    var(--c-bg-active);
+  --color-bg-elevated:  var(--c-bg-elevated);
+  --color-bg-input:     var(--c-bg-input);
+
+  --color-border:        var(--c-border);
+  --color-border-subtle: var(--c-border-subtle);
+  --color-border-active: var(--c-border-active);
+  --color-border-strong: var(--c-border-strong);
+
+  --color-text-primary:   var(--c-text-primary);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted:     var(--c-text-muted);
+  --color-text-inverse:   var(--c-text-inverse);
+
+  --color-accent:       var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-dim:   var(--c-accent-dim);
+  --color-accent-glow:  var(--c-accent-glow);
+
+  --color-green:  var(--c-green);
+  --color-red:    var(--c-red);
+  --color-yellow: var(--c-yellow);
+  --color-peach:  var(--c-peach);
+  --color-mauve:  var(--c-mauve);
+  --color-cyan:   var(--c-cyan);
+  --color-pink:   var(--c-pink);
+
+  --color-status-bar:  var(--c-status-bar);
+  --color-status-text: var(--c-status-text);
+
+  --color-shadow:    var(--c-shadow);
+  --color-shadow-lg: var(--c-shadow-lg);
+}
+
+/* ── Global Reset / Base ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-scrollbar) transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg-base);
+  color: var(--c-text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--c-selection);
+}
+
+/* ── Focus rings — keyboard only ── */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* ── CodeMirror ── */
+.cm-editor {
+  height: 100%;
+  font-size: 13.5px;
+}
+
+.cm-editor .cm-scroller {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'SF Mono', monospace;
+  line-height: 1.65;
+}
+
+.cm-editor.cm-focused {
+  outline: none;
+}
+
+.cm-editor .cm-gutters {
+  background: var(--c-bg-secondary);
+  border-right: 1px solid var(--c-border);
+  color: var(--c-text-muted);
+  padding-right: 4px;
+  min-width: 3rem;
+}
+
+.cm-editor .cm-lineNumbers .cm-gutterElement {
+  padding-right: 12px;
+}
+
+.cm-editor .cm-activeLineGutter {
+  background: transparent;
+  color: var(--c-text-secondary);
+}
+
+.cm-editor .cm-activeLine {
+  background: var(--c-accent-glow);
+}
+
+.cm-editor .cm-selectionBackground {
+  background: var(--c-selection) !important;
+}
+
+.cm-editor .cm-cursor {
+  border-left: 2px solid var(--c-accent);
+}
+
+.cm-editor .cm-matchingBracket {
+  background: var(--c-accent-dim);
+  outline: 1px solid var(--c-accent);
+  border-radius: 2px;
+}
+
+.cm-editor .cm-foldPlaceholder {
+  background: var(--c-bg-active);
+  border: 1px solid var(--c-border-active);
+  color: var(--c-text-secondary);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ── xterm override ── */
+.xterm {
+  padding: 6px 10px;
+}
+
+.xterm-viewport {
+  background-color: var(--c-bg-tertiary) !important;
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-scrollbar);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--c-border-active);
+}
+
+/* ── Mobile safe area ── */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .mobile-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* ── Animations ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  0%   { opacity: 0.4; }
+  50%  { opacity: 0.7; }
+  100% { opacity: 0.4; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Resize handles ── */
+.resize-handle-h {
+  width: 1px;
+  cursor: col-resize;
+  background: var(--c-border);
+  transition: background 0.15s;
+  position: relative;
+  flex-shrink: 0;
+}
+/* Wider invisible hit area so the 1px handle is easy to grab. */
+.resize-handle-h::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  right: -3px;
+  z-index: 5;
+}
+.resize-handle-h:hover,
+.resize-handle-h:active {
+  background: var(--c-accent);
+  box-shadow: 0 0 0 1px var(--c-accent);
+}
+
+.resize-handle-v {
+  height: 1px;
+  cursor: row-resize;
+  background: var(--c-border);
+  transition: background 0.15s;
+}
+.resize-handle-v:hover,
+.resize-handle-v:active {
+  background: var(--c-accent);
+}
+
+/* ── Tab indicator line ── */
+.tab-active-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--c-accent);
+}
+
+/* ── Touch minimum tap targets ── */
+@media (pointer: coarse) {
+  button, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .compact-touch button,
+  .compact-touch [role="button"] {
+    min-height: 36px;
+    min-width: 36px;
+  }
+}
+
+/* Markdown preview (MarkdownPreview.jsx) — restore readable defaults that the
+   Tailwind reset strips, scoped so it never leaks into the rest of the UI. */
+.wede-markdown h1 { font-size: 1.6em; font-weight: 700; margin: 0.6em 0 0.4em; line-height: 1.25; }
+.wede-markdown h2 { font-size: 1.35em; font-weight: 700; margin: 0.6em 0 0.4em; border-bottom: 1px solid var(--c-border); padding-bottom: 0.2em; }
+.wede-markdown h3 { font-size: 1.15em; font-weight: 600; margin: 0.6em 0 0.3em; }
+.wede-markdown h4, .wede-markdown h5, .wede-markdown h6 { font-weight: 600; margin: 0.5em 0 0.3em; }
+.wede-markdown p { margin: 0.5em 0; }
+.wede-markdown a { color: var(--c-accent); text-decoration: underline; }
+.wede-markdown ul { list-style: disc; padding-left: 1.5em; margin: 0.5em 0; }
+.wede-markdown ol { list-style: decimal; padding-left: 1.5em; margin: 0.5em 0; }
+.wede-markdown li { margin: 0.2em 0; }
+.wede-markdown blockquote { border-left: 3px solid var(--c-border); padding-left: 1em; margin: 0.6em 0; color: var(--c-text-muted); }
+.wede-markdown code { font-family: "JetBrains Mono", monospace; font-size: 0.9em; background: var(--c-bg-secondary); padding: 0.1em 0.35em; border-radius: 4px; }
+.wede-markdown pre { background: var(--c-bg-secondary); padding: 0.8em 1em; border-radius: 8px; overflow-x: auto; margin: 0.6em 0; }
+.wede-markdown pre code { background: none; padding: 0; }
+.wede-markdown table { border-collapse: collapse; margin: 0.6em 0; }
+.wede-markdown th, .wede-markdown td { border: 1px solid var(--c-border); padding: 0.3em 0.6em; }
+.wede-markdown img { max-width: 100%; }
+.wede-markdown hr { border: none; border-top: 1px solid var(--c-border); margin: 1em 0; }

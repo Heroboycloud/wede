@@ -1,0 +1,28 @@
+node_modules/
+dist/
+backend/cmd/wede/dist/
+backend/cmd/wede/site/
+.env
+.env.*
+!.env.example
+tmp/
+*.exe
+*.test
+*.out
+.DS_Store
+/wede
+/wede-*
+# Live config (contains password — never commit). Copy from wede.config.example.json.
+wede.config.json
+
+# Local AI tool config (never commit)
+.claude/
+.cursor/
+
+# screenshotter runtime artifacts in the demo workspace
+scripts/demo-workspace/.wede/
+
+# Playwright (E2E boot guard) output
+test-results/
+playwright-report/
+blob-report/
