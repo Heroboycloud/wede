@@ -1,0 +1,93 @@
+name: Build, Release & Notify
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # needed to create Releases in this repo
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache-dependency-path: backend/go.sum
+
+      - name: Notify start
+        if: always()
+        run: |
+          curl -s \
+            -H "Title: wede build started" \
+            -H "Tags: hammer" \
+            -d "Building ${{ github.repository }} @ ${{ github.sha }} on ${{ github.ref_name }}" \
+            https://ntfy.sh/az_alerts
+
+      - name: Build frontend
+        run: |
+          if [ ! -f package.json ]; then
+            echo "::error::No package.json at repo root. Adjust the build steps to the actual frontend folder."
+            exit 1
+          fi
+          npm install
+          if ! npm run | grep -q "build:all"; then
+            echo "::error::'build:all' script not found. Available scripts:"
+            npm run
+            exit 1
+          fi
+          npm run build:all
+
+      - name: Cross-compile Windows (amd64) + Android/Termux (arm64)
+        working-directory: backend
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p ../dist
+          GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o ../dist/wede-windows-amd64.exe ./cmd/wede
+          GOOS=android GOARCH=arm64 go build -ldflags="-s -w" -o ../dist/wede-android-arm64 ./cmd/wede
+
+      - name: Create Release in this repo
+        id: create_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-$(date +'%Y%m%d-%H%M%S')"
+          RELEASE_URL=$(gh release create "$TAG" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "wede ($TAG)" \
+            --notes "Automated build of ${{ github.sha }} for Windows (amd64) and Termux Android (aarch64)." \
+            --latest)
+          echo "release_url=$RELEASE_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Notify success
+        if: success()
+        run: |
+          curl -s \
+            -H "Title: wede Build Ready" \
+            -H "Tags: package,white_check_mark" \
+            -H "Click: ${{ steps.create_release.outputs.release_url }}" \
+            -H "Actions: view, Open Release, ${{ steps.create_release.outputs.release_url }}" \
+            -d "Windows (amd64) + Termux Android (arm64) binaries are live: ${{ steps.create_release.outputs.release_url }}" \
+            https://ntfy.sh/az_alerts
+
+      - name: Notify failure
+        if: failure()
+        run: |
+          curl -s \
+            -H "Title: wede build FAILED" \
+            -H "Tags: x" \
+            -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "Build failed on ${{ github.ref_name }} (${{ github.sha }}). Logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            https://ntfy.sh/az_alerts
